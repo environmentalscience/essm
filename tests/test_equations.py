@@ -317,13 +317,12 @@ def test_solve():
     ) == [0.031 * demo_d - 1.68e-7 * demo_d2]
 
 
-def test_equation_writer(tmpdir):
+def test_equation_writer(write_and_import):
     """EquationWriter creates importable file with internal variables."""
     from sympy import var
     from essm.equations.leaf.energy_water import eq_Pwl, eq_Cwl
     from essm.variables.physics.thermodynamics import lambda_E, M_w, R_mol
     from essm.variables.leaf.energy_water import P_wl, T_l
-    g = {}
     d = var('d')
     t = var('t')
     writer_td = EquationWriter(docstring='Test of Equation_writer.')
@@ -344,11 +343,7 @@ def test_equation_writer(tmpdir):
     )
     writer_td.eq(eq_Cwl)
     writer_td.eq(eq_Pwl)
-    eq_file = tmpdir.mkdir('test').join('test_equations.py')
-    writer_td.write(eq_file.strpath)
-    with open(eq_file, "rb") as source_file:
-        code = compile(eq_file.read(), eq_file, "exec")
-    exec(code, g)
+    g = write_and_import(writer_td, 'test_equations.py')
     assert g['demo_fall'].definition.d.definition.default == 0.9
     assert g['eq_Cwl'].definition.expr == eq_Cwl.definition.expr
     assert g['eq_Pwl'].definition.expr == eq_Pwl.definition.expr
@@ -394,12 +389,10 @@ def test_equation_writer_linebreaks(tmpdir):
     assert maxlinelength < 80
 
 
-def test_equation_variable_writer_imports(tmpdir):
+def test_equation_variable_writer_imports(write_and_import):
     """Provide additional imports in EquationWriter and VariableWriter"""
     from sympy import Eq, var, sin
     from sympy.physics.units import mega, joule
-
-    g = {}
 
     class energy1(Variable):
         """Energy variable"""
@@ -413,19 +406,11 @@ def test_equation_variable_writer_imports(tmpdir):
                                 supplementary_imports={
                                     'sympy.physics.units': {'mega'}})
     writer_var.var(energy1)
-    var_file = tmpdir.mkdir('test1').join('test_vars.py')
-    writer_var.write(var_file.strpath)
-    with open(var_file, "rb") as source_file:
-        code = compile(var_file.read(), var_file, "exec")
-    exec(code, g)
+    g = write_and_import(writer_var, 'test_vars.py')
     assert g['energy1'].definition.unit == mega*joule
 
     writer_eq = EquationWriter(docstring='Test of EquationWriter.',
                                supplementary_imports={'sympy': {'sin'}})
     writer_eq.eq(eq_sin_energy)
-    eq_file = tmpdir.mkdir('test2').join('test_equations_sin.py')
-    writer_eq.write(eq_file.strpath)
-    with open(eq_file, "rb") as source_file:
-        code = compile(eq_file.read(), eq_file, "exec")
-    exec(code, g)
+    g = write_and_import(writer_eq, 'test_equations_sin.py')
     assert g['eq_sin_energy'].definition.expr == eq_sin_energy.definition.expr

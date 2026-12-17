@@ -127,14 +127,14 @@ def cc_defaults(nb):
     }
 
 
-def assert_clausius_clapeyron(nb, approx, expr, temperature):
+def assert_clausius_clapeyron(nb, notebook_approx, expr, temperature):
     """Assert ``expr`` is P_wa = 167405731976.232*exp(-5304.00487246815/T)."""
     assert expr.lhs == nb.P_wa
     coefficient, exponential = expr.rhs.as_coeff_Mul()
-    assert float(coefficient) == approx(167405731976.232)
+    assert float(coefficient) == notebook_approx(167405731976.232)
     assert exponential.func == exp
     exponent = float(exponential.args[0] * temperature)
-    assert exponent == approx(-5304.00487246815)
+    assert exponent == notebook_approx(-5304.00487246815)
 
 
 def test_derived_unit_of_expression_variable(nb):
@@ -182,12 +182,12 @@ def test_parents_of_derived_equation(nb):
     assert get_allparents(nb.eq_Pwa_nw) == {'eq_Pg', 'eq_ideal_gas_law'}
 
 
-def test_pressure_of_ideal_gas(nb, approx):
+def test_pressure_of_ideal_gas(nb, notebook_approx):
     """api_features.ipynb In [32]: eq_Pg.subs(...) gives P_g = 249.42."""
     result = nb.eq_Pg.subs(
         {nb.R_mol: 8.314, nb.T_g: 300, nb.n_g: 0.1, nb.V_g: 1})
     assert result.lhs == nb.P_g
-    assert float(result.rhs) == approx(249.42)
+    assert float(result.rhs) == notebook_approx(249.42)
 
 
 def test_dimensionless_exponent_required(nb):
@@ -202,13 +202,13 @@ def test_dimensionless_exponent_required(nb):
                 -M_w * lambda_E * (1 / T_g - 1 / 273.) / R_mol))
 
 
-def test_clausius_clapeyron_at_defaults(nb, approx):
+def test_clausius_clapeyron_at_defaults(nb, notebook_approx):
     """api_features.ipynb In [38]: eq_Pwa_CC.subs(Variable.__defaults__)."""
     assert_clausius_clapeyron(
-        nb, approx, nb.eq_Pwa_CC.subs(cc_defaults(nb)), nb.T_g)
+        nb, notebook_approx, nb.eq_Pwa_CC.subs(cc_defaults(nb)), nb.T_g)
 
 
-def test_clausius_clapeyron_from_integral_of_slope(nb, approx):
+def test_clausius_clapeyron_from_integral_of_slope(nb, notebook_approx):
     """api_features.ipynb In [45]: integrating Delta_Pwa gives In [38]."""
     P_wa, Delta_Pwa, T_g = nb.P_wa, nb.Delta_Pwa, nb.T_g
 
@@ -237,12 +237,12 @@ def test_clausius_clapeyron_from_integral_of_slope(nb, approx):
     vdict = cc_defaults(nb)
     vdict[T_a1] = 273.
     vdict[P_wa1] = nb.eq_Pwa_CC.rhs.subs(T_g, T_a1).subs(vdict)
-    assert_clausius_clapeyron(nb, approx, expr.subs(vdict), T_a2)
+    assert_clausius_clapeyron(nb, notebook_approx, expr.subs(vdict), T_a2)
 
 
-def test_unit_conversion_to_si(approx):
+def test_unit_conversion_to_si(notebook_approx):
     """api_features.ipynb In [46]: 0.3 inch/hour is 2.11666666666667e-6 m/s."""
     unit1 = inch / hour
     unit2 = Variable.get_dimensional_expr(unit1).subs(SI_EXTENDED_DIMENSIONS)
     result = convert_to(0.3 * unit1, unit2)
-    assert float(result / (meter / second)) == approx(2.11666666666667e-6)
+    assert float(result / (meter / second)) == notebook_approx(2.11666666666667e-6)

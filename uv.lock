@@ -548,7 +548,7 @@ docs = [
 tests = [
     { name = "check-manifest", specifier = ">=0.51" },
     { name = "coverage", specifier = ">=7.6.1" },
-    { name = "isort", specifier = ">=5.13.2" },
+    { name = "isort", specifier = ">=6.0" },
     { name = "pydocstyle", specifier = ">=6.3.0" },
     { name = "pytest", specifier = ">=8.3.5" },
     { name = "pytest-cache", specifier = ">=1.0" },

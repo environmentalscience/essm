@@ -5,6 +5,8 @@ import pytest
 
 from essm.variables import Variable
 from essm._generator import VariableWriter
+from essm.variables.leaf.energy_water import E_l
+from essm.variables.physics.thermodynamics import lambda_E
 from essm.variables.units import (derive_baseunit, derive_unit, joule,
                                   kilogram, markdown, meter, second)
 from essm.variables.utils import generate_metadata_table
@@ -31,16 +33,8 @@ class demo_expression_variable(Variable):
     expr = 2 * demo_variable
 
 
-class lambda_E(Variable):
-    unit = joule / kilogram
-
-
 class E_lmass(Variable):
     unit = kilogram / (meter ** 2 * second)
-
-
-class E_l(Variable):
-    unit = joule / (meter ** 2 * second)
 
 
 def test_variable_definition():
@@ -66,8 +60,8 @@ def test_local_definition():
         expr = 1.5 * local_variable
 
     assert local_definition.__doc__ == local_definition.definition.__doc__
-    # 1.5 makes the result a Float, and SymPy >= 1.13 no longer treats
-    # Float(3.0) == 3 as equal, so compare with a float.
+    # 1.5 makes the result a Float, and SymPy treats Float(3.0) == 3 as
+    # unequal, so compare with a float.
     assert local_definition.definition.expr.subs(Variable.__defaults__) == 3.0
     assert local_definition.definition.unit == joule
 
@@ -209,10 +203,9 @@ def test_generate_metadata_table():
             'Latent heat flux from leaf.', '', '-', 'J s$^{-1}$ m$^{-2}$')]
 
 
-def test_variable_writer(tmpdir):
+def test_variable_writer(write_and_import):
     """VariableWriter creates importable file with variable definitions."""
     from essm.variables.physics.thermodynamics import c_pa
-    g = {}
     writer_td = VariableWriter(docstring='Test of Variable_writer.')
     writer_td.newvar(
         'g',
@@ -222,36 +215,14 @@ def test_variable_writer(tmpdir):
     writer_td.var(c_pa)
     writer_td.var(demo_variable)
     writer_td.var(demo_expression_variable)
-    eq_file = tmpdir.mkdir('test').join('test_variables.py')
-    writer_td.write(eq_file.strpath)
-    with open(eq_file, "rb") as source_file:
-        code = compile(eq_file.read(), eq_file, "exec")
-    exec(code, g)
+    g = write_and_import(writer_td, 'test_variables.py')
     assert g['g'].definition.default == 9.81
     assert g['c_pa'].definition.unit == c_pa.definition.unit
     assert g['demo_expression_variable'].definition.expr \
         == demo_expression_variable.definition.expr
 
 
-
-def _write_and_import(writer, tmpdir, filename):
-    """Write ``writer`` to ``filename`` and return the module's namespace.
-
-    SyntaxWarnings raised while compiling the module are errors.
-    """
-    import warnings
-
-    var_file = tmpdir.mkdir('test').join(filename)
-    writer.write(var_file.strpath)
-    g = {}
-    with warnings.catch_warnings():
-        warnings.simplefilter('error', SyntaxWarning)
-        code = compile(var_file.read(), var_file.strpath, "exec")
-    exec(code, g)
-    return g
-
-
-def test_variable_writer_imports_derivative_and_integral(tmpdir):
+def test_variable_writer_imports_derivative_and_integral(write_and_import):
     """Written Variables import Derivative and Integral used in an ``expr``.
 
     api_features.ipynb In [49] re-imports a written Variable defined as
@@ -274,14 +245,14 @@ def test_variable_writer_imports_derivative_and_integral(tmpdir):
     writer_td.var(demo_variable1)
     writer_td.var(demo_slope)
     writer_td.var(demo_area)
-    g = _write_and_import(writer_td, tmpdir, 'test_derivative.py')
+    g = write_and_import(writer_td, 'test_derivative.py')
     assert g['demo_slope'].definition.expr \
         == Derivative(g['demo_variable'], g['demo_variable1'])
     assert g['demo_area'].definition.expr \
         == Integral(g['demo_variable'], g['demo_variable1'])
 
 
-def test_variable_writer_keeps_backslashes_in_docstring(tmpdir):
+def test_variable_writer_keeps_backslashes_in_docstring(write_and_import):
     r"""Written Variables keep LaTeX backslashes in their docstrings.
 
     api_features.ipynb In [49] writes ``Delta_Pwa``, whose docstring holds
@@ -296,5 +267,23 @@ def test_variable_writer_keeps_backslashes_in_docstring(tmpdir):
 
     writer_td = VariableWriter(docstring='Test of Variable_writer.')
     writer_td.var(demo_latex_doc)
-    g = _write_and_import(writer_td, tmpdir, 'test_latex_doc.py')
+    g = write_and_import(writer_td, 'test_latex_doc.py')
     assert g['demo_latex_doc'].__doc__ == demo_latex_doc.__doc__
+
+
+@pytest.mark.parametrize('doc', [
+    'Ends in a backslash \\',
+    'Holds """triple quotes""" inside.',
+    'Ends in a quote "',
+])
+def test_variable_writer_keeps_any_docstring(write_and_import, doc):
+    """Written Variables keep docstrings a raw triple-quoted string can't hold."""
+
+    class demo_odd_doc(Variable):
+        unit = meter
+
+    demo_odd_doc.definition.__doc__ = doc
+    writer_td = VariableWriter(docstring='Test of Variable_writer.')
+    writer_td.var(demo_odd_doc)
+    g = write_and_import(writer_td, 'test_odd_doc.py')
+    assert g['demo_odd_doc'].__doc__ == doc

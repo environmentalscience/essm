@@ -82,8 +82,8 @@ def setup(app):
     def get_attr(obj, value, *args, **kwargs):
         return getattr(obj.definition, value)
 
-    app.add_autodoc_attrgetter(BaseVariable, get_attr)
-    app.add_autodoc_attrgetter(BaseEquation, get_attr)
+    for expression_type in EXPRESSION_TYPES:
+        app.add_autodoc_attrgetter(expression_type, get_attr)
 
     def get_module_attr(module, name, *defargs):
         """Resolve module-level expressions to their definition class.
