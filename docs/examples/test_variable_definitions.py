@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 #
 # This file is for use with essm.
-# Copyright (C) 2020 ETH Zurich, Swiss Data Science Center.
+# Copyright (C) 2026 ETH Zurich, Swiss Data Science Center.
 #
 # essm is free software; you can redistribute it
 # and/or modify it under the terms of the GNU General Public License as
@@ -19,24 +19,25 @@
 # MA 02111-1307, USA.
 """Variables defined in api_features.ipynb and dependencies."""
 
+from essm.variables import Variable
+from sympy import Derivative
 from sympy.physics.units import (
     joule, kelvin, kilogram, meter, mole, pascal, second, watt
 )
 
-from essm.variables import Variable
-
 
 class alpha_a(Variable):
-    """Thermal diffusivity of dry air."""
+    r"""Thermal diffusivity of dry air."""
 
     name = 'alpha_a'
     unit = meter ** 2 / second
     assumptions = {'real': True}
     latex_name = '\\alpha_a'
+    default = None
 
 
 class c_pa(Variable):
-    """Specific heat of dry air."""
+    r"""Specific heat of dry air."""
 
     name = 'c_pa'
     unit = joule / (kelvin * kilogram)
@@ -46,10 +47,10 @@ class c_pa(Variable):
 
 
 class c_pamol(Variable):
-    """Molar specific heat of dry air.
+    r"""Molar specific heat of dry air.
 
-    https://en.wikipedia.org/wiki/Heat_capacity#Specific_heat_capacity
-    """
+https://en.wikipedia.org/wiki/Heat_capacity#Specific_heat_capacity
+"""
 
     name = 'c_pamol'
     unit = joule / (kelvin * mole)
@@ -59,10 +60,10 @@ class c_pamol(Variable):
 
 
 class c_pv(Variable):
-    """Specific heat of water vapour at 300 K.
+    r"""Specific heat of water vapour at 300 K.
 
-    http://www.engineeringtoolbox.com/water-vapor-d_979.html
-    """
+http://www.engineeringtoolbox.com/water-vapor-d_979.html
+"""
 
     name = 'c_pv'
     unit = joule / (kelvin * kilogram)
@@ -72,25 +73,27 @@ class c_pv(Variable):
 
 
 class C_wa(Variable):
-    """Concentration of water in air."""
+    r"""Concentration of water in air."""
 
     name = 'C_wa'
     unit = mole / meter ** 3
     assumptions = {'real': True}
     latex_name = 'C_{wa}'
+    default = None
 
 
 class D_va(Variable):
-    """Binary diffusion coefficient of water vapour in air."""
+    r"""Binary diffusion coefficient of water vapour in air."""
 
     name = 'D_va'
     unit = meter ** 2 / second
     assumptions = {'real': True}
     latex_name = 'D_{va}'
+    default = None
 
 
 class g(Variable):
-    """Gravitational acceleration."""
+    r"""Gravitational acceleration."""
 
     name = 'g'
     unit = meter / second ** 2
@@ -100,34 +103,37 @@ class g(Variable):
 
 
 class Gr(Variable):
-    """Grashof number."""
+    r"""Grashof number."""
 
     name = 'Gr'
     unit = 1
     assumptions = {'real': True}
     latex_name = 'N_{Gr_L}'
+    default = None
 
 
 class h_c(Variable):
-    """Average 1-sided convective heat transfer coefficient."""
+    r"""Average 1-sided convective heat transfer coefficient."""
 
     name = 'h_c'
     unit = joule / (kelvin * meter ** 2 * second)
     assumptions = {'real': True}
     latex_name = 'h_c'
+    default = None
 
 
 class k_a(Variable):
-    """Thermal conductivity of dry air."""
+    r"""Thermal conductivity of dry air."""
 
     name = 'k_a'
     unit = joule / (kelvin * meter * second)
     assumptions = {'real': True}
     latex_name = 'k_a'
+    default = None
 
 
 class lambda_E(Variable):
-    """Latent heat of evaporation."""
+    r"""Latent heat of evaporation."""
 
     name = 'lambda_E'
     unit = joule / kilogram
@@ -137,19 +143,20 @@ class lambda_E(Variable):
 
 
 class Le(Variable):
-    """Lewis number."""
+    r"""Lewis number."""
 
     name = 'Le'
     unit = 1
     assumptions = {'real': True}
     latex_name = 'N_{Le}'
+    default = None
 
 
 class M_air(Variable):
-    """Molar mass of air.
+    r"""Molar mass of air.
 
-    http://www.engineeringtoolbox.com/molecular-mass-air-d_679.html
-    """
+http://www.engineeringtoolbox.com/molecular-mass-air-d_679.html
+"""
 
     name = 'M_air'
     unit = kilogram / mole
@@ -159,7 +166,7 @@ class M_air(Variable):
 
 
 class M_N2(Variable):
-    """Molar mass of nitrogen."""
+    r"""Molar mass of nitrogen."""
 
     name = 'M_N2'
     unit = kilogram / mole
@@ -169,7 +176,7 @@ class M_N2(Variable):
 
 
 class M_O2(Variable):
-    """Molar mass of oxygen."""
+    r"""Molar mass of oxygen."""
 
     name = 'M_O2'
     unit = kilogram / mole
@@ -179,7 +186,7 @@ class M_O2(Variable):
 
 
 class M_w(Variable):
-    """Molar mass of water."""
+    r"""Molar mass of water."""
 
     name = 'M_w'
     unit = kilogram / mole
@@ -189,124 +196,137 @@ class M_w(Variable):
 
 
 class nu_a(Variable):
-    """Kinematic viscosity of dry air."""
+    r"""Kinematic viscosity of dry air."""
 
     name = 'nu_a'
     unit = meter ** 2 / second
     assumptions = {'real': True}
     latex_name = '\\nu_a'
+    default = None
 
 
 class Nu(Variable):
-    """Average Nusselt number over given length."""
+    r"""Average Nusselt number over given length."""
 
     name = 'Nu'
     unit = 1
     assumptions = {'real': True}
     latex_name = 'N_{Nu_L}'
+    default = None
 
 
 class P_a(Variable):
-    """Air pressure."""
+    r"""Air pressure."""
 
     name = 'P_a'
     unit = pascal
     assumptions = {'real': True}
     latex_name = 'P_a'
+    default = None
 
 
 class Pr(Variable):
-    """Prandtl number (0.71 for air)."""
+    r"""Prandtl number (0.71 for air)."""
 
     name = 'Pr'
     unit = 1
     assumptions = {'real': True}
     latex_name = 'N_{Pr}'
+    default = None
 
 
 class P_N2(Variable):
-    """Partial pressure of nitrogen."""
+    r"""Partial pressure of nitrogen."""
 
     name = 'P_N2'
     unit = pascal
     assumptions = {'real': True}
     latex_name = 'P_{N2}'
+    default = None
 
 
 class P_O2(Variable):
-    """Partial pressure of oxygen."""
+    r"""Partial pressure of oxygen."""
 
     name = 'P_O2'
     unit = pascal
     assumptions = {'real': True}
     latex_name = 'P_{O2}'
+    default = None
 
 
 class P_wa(Variable):
-    """Partial pressure of water vapour in air."""
+    r"""Partial pressure of water vapour in air."""
 
     name = 'P_wa'
     unit = pascal
     assumptions = {'real': True}
     latex_name = 'P_{wa}'
+    default = None
 
 
 class P_was(Variable):
-    """Saturation water vapour pressure at air temperature."""
+    r"""Saturation water vapour pressure at air temperature."""
 
     name = 'P_was'
     unit = pascal
     assumptions = {'real': True}
     latex_name = 'P_{was}'
+    default = None
 
 
 class R_d(Variable):
-    """Downwelling global radiation."""
+    r"""Downwelling global radiation."""
 
     name = 'R_d'
     unit = watt / meter ** 2
     assumptions = {'real': True}
     latex_name = 'R_d'
+    default = None
 
 
 class Re_c(Variable):
-    """Critical Reynolds number for the onset of turbulence."""
+    r"""Critical Reynolds number for the onset of turbulence."""
 
     name = 'Re_c'
     unit = 1
     assumptions = {'real': True}
     latex_name = 'N_{Re_c}'
+    default = None
 
 
 class Re(Variable):
-    """Average Reynolds number over given length."""
+    r"""Average Reynolds number over given length."""
 
     name = 'Re'
     unit = 1
     assumptions = {'real': True}
     latex_name = 'N_{Re_L}'
+    default = None
 
 
 class rho_a(Variable):
-    """Density of dry air."""
+    r"""Density of dry air."""
 
     name = 'rho_a'
     unit = kilogram / meter ** 3
     assumptions = {'real': True}
     latex_name = '\\rho_a'
+    default = None
 
 
 class R_u(Variable):
-    """Upwelling global radiation."""
+    r"""Upwelling global radiation."""
 
     name = 'R_u'
     unit = watt / meter ** 2
     assumptions = {'real': True}
     latex_name = 'R_u'
+    default = None
 
 
 class R_mol(Variable):
-    """Molar gas constant."""
+    r"""Molar gas constant."""
 
     name = 'R_mol'
     unit = joule / (kelvin * mole)
@@ -316,16 +336,17 @@ class R_mol(Variable):
 
 
 class R_s(Variable):
-    """Solar shortwave flux per area."""
+    r"""Solar shortwave flux per area."""
 
     name = 'R_s'
     unit = joule / (meter ** 2 * second)
     assumptions = {'real': True}
     latex_name = 'R_s'
+    default = None
 
 
 class sigm(Variable):
-    """Stefan-Boltzmann constant."""
+    r"""Stefan-Boltzmann constant."""
 
     name = 'sigm'
     unit = joule / (kelvin ** 4 * meter ** 2 * second)
@@ -335,7 +356,7 @@ class sigm(Variable):
 
 
 class T0(Variable):
-    """Freezing point in Kelvin."""
+    r"""Freezing point in Kelvin."""
 
     name = 'T0'
     unit = kelvin
@@ -345,25 +366,27 @@ class T0(Variable):
 
 
 class T_a(Variable):
-    """Air temperature."""
+    r"""Air temperature."""
 
     name = 'T_a'
     unit = kelvin
     assumptions = {'real': True}
     latex_name = 'T_a'
+    default = None
 
 
 class v_w(Variable):
-    """Wind velocity."""
+    r"""Wind velocity."""
 
     name = 'v_w'
     unit = meter / second
     assumptions = {'real': True}
     latex_name = 'v_w'
+    default = None
 
 
 class x_N2(Variable):
-    """Mole fraction of nitrogen in dry air."""
+    r"""Mole fraction of nitrogen in dry air."""
 
     name = 'x_N2'
     unit = 1
@@ -373,7 +396,7 @@ class x_N2(Variable):
 
 
 class x_O2(Variable):
-    """Mole fraction of oxygen in dry air."""
+    r"""Mole fraction of oxygen in dry air."""
 
     name = 'x_O2'
     unit = 1
@@ -383,7 +406,7 @@ class x_O2(Variable):
 
 
 class p_Dva1(Variable):
-    """Internal parameter of eq_Dva."""
+    r"""Internal parameter of eq_Dva."""
 
     name = 'p_Dva1'
     unit = meter ** 2 / (kelvin * second)
@@ -393,7 +416,7 @@ class p_Dva1(Variable):
 
 
 class p_Dva2(Variable):
-    """Internal parameter of eq_Dva."""
+    r"""Internal parameter of eq_Dva."""
 
     name = 'p_Dva2'
     unit = meter ** 2 / second
@@ -403,7 +426,7 @@ class p_Dva2(Variable):
 
 
 class p_alpha1(Variable):
-    """Internal parameter of eq_alphaa."""
+    r"""Internal parameter of eq_alphaa."""
 
     name = 'p_alpha1'
     unit = meter ** 2 / (kelvin * second)
@@ -413,7 +436,7 @@ class p_alpha1(Variable):
 
 
 class p_alpha2(Variable):
-    """Internal parameter of eq_alphaa."""
+    r"""Internal parameter of eq_alphaa."""
 
     name = 'p_alpha2'
     unit = meter ** 2 / second
@@ -423,7 +446,7 @@ class p_alpha2(Variable):
 
 
 class p_ka1(Variable):
-    """Internal parameter of eq_ka."""
+    r"""Internal parameter of eq_ka."""
 
     name = 'p_ka1'
     unit = joule / (kelvin ** 2 * meter * second)
@@ -433,7 +456,7 @@ class p_ka1(Variable):
 
 
 class p_ka2(Variable):
-    """Internal parameter of eq_ka."""
+    r"""Internal parameter of eq_ka."""
 
     name = 'p_ka2'
     unit = joule / (kelvin * meter * second)
@@ -443,7 +466,7 @@ class p_ka2(Variable):
 
 
 class p_nua1(Variable):
-    """Internal parameter of eq_nua."""
+    r"""Internal parameter of eq_nua."""
 
     name = 'p_nua1'
     unit = meter ** 2 / (kelvin * second)
@@ -453,7 +476,7 @@ class p_nua1(Variable):
 
 
 class p_nua2(Variable):
-    """Internal parameter of eq_nua."""
+    r"""Internal parameter of eq_nua."""
 
     name = 'p_nua2'
     unit = meter ** 2 / second
@@ -463,70 +486,78 @@ class p_nua2(Variable):
 
 
 class P_g(Variable):
-    """Pressure of gas."""
+    r"""Pressure of gas."""
 
     name = 'P_g'
     unit = pascal
     assumptions = {'real': True}
     latex_name = 'P_g'
+    default = None
 
 
 class V_g(Variable):
-    """Volume of gas."""
+    r"""Volume of gas."""
 
     name = 'V_g'
     unit = meter ** 3
     assumptions = {'real': True}
     latex_name = 'V_g'
+    default = None
 
 
 class n_g(Variable):
-    """Amount of gas."""
+    r"""Amount of gas."""
 
     name = 'n_g'
     unit = mole
     assumptions = {'real': True}
     latex_name = 'n_g'
+    default = None
 
 
 class n_w(Variable):
-    """Amount of water."""
+    r"""Amount of water."""
 
     name = 'n_w'
     unit = mole
     assumptions = {'real': True}
     latex_name = 'n_w'
+    default = None
 
 
 class T_g(Variable):
-    """Temperature of gas."""
+    r"""Temperature of gas."""
 
     name = 'T_g'
     unit = kelvin
     assumptions = {'real': True}
     latex_name = 'T_g'
+    default = None
 
 
 class Delta_Pwa(Variable):
-    """Slope of saturated vapour pressure, $\partial P_{wa} / \partial T_g$"""
+    r"""Slope of saturated vapour pressure, $\partial P_{wa} / \partial T_g$"""
 
     name = 'Delta_Pwa'
     unit = pascal / kelvin
     assumptions = {'real': True}
     latex_name = '\\Delta'
+    default = None
+    expr = Derivative(P_wa, T_g)
 
 
 class x(Variable):
-    """Positive real variable."""
+    r"""Positive real variable."""
 
     name = 'x'
     unit = 1
     assumptions = {'positive': True, 'real': True}
     latex_name = 'x'
+    default = None
 
 
 class p_CC1(Variable):
-    """Internal parameter of eq_Pwl."""
+    r"""Internal parameter of eq_Pwl."""
 
     name = 'p_CC1'
     unit = pascal
@@ -536,7 +567,7 @@ class p_CC1(Variable):
 
 
 class p_CC2(Variable):
-    """Internal parameter of eq_Pwl."""
+    r"""Internal parameter of eq_Pwl."""
 
     name = 'p_CC2'
     unit = kelvin
@@ -546,30 +577,33 @@ class p_CC2(Variable):
 
 
 class T_a1(Variable):
-    """Air temperature"""
+    r"""Air temperature"""
 
     name = 'T_a1'
     unit = kelvin
     assumptions = {'real': True}
     latex_name = 'T_{a1}'
+    default = None
 
 
 class T_a2(Variable):
-    """Air temperature"""
+    r"""Air temperature"""
 
     name = 'T_a2'
     unit = kelvin
     assumptions = {'real': True}
     latex_name = 'T_{a2}'
+    default = None
 
 
 class P_wa1(Variable):
-    """P_wa at T1"""
+    r"""P_wa at T1"""
 
     name = 'P_wa1'
     unit = pascal
     assumptions = {'real': True}
     latex_name = 'P_{wa1}'
+    default = None
 
 
 __all__ = (
