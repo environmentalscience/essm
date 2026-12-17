@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# ABOUTTHIS: Sphinx configuration for the essm documentation.
+# ABOUTTHIS: Documents Variables and Equations by their definition classes.
 #
 # ESSM documentation build configuration file, created by
 # sphinx-quickstart on Tue May 16 14:29:58 2017.
@@ -15,10 +17,11 @@
 
 import os
 import sys
+import types
 
 import toml
-from sphinx.domains.python import PyModulelevel
-from sphinx.ext.autodoc import AutoDirective, ClassDocumenter
+from pygments.lexers import PythonLexer
+from sphinx.ext.autodoc import ClassDocumenter, ModuleDocumenter
 
 from essm.equations._core import BaseEquation
 from essm.variables._core import BaseVariable
@@ -27,10 +30,15 @@ from essm.variables._core import BaseVariable
 # add these directories to sys.path here. If the directory is relative to the
 sys.path.insert(0, os.path.abspath(".."))
 
+# Module-level Variables and Equations, documented by their definition class.
+EXPRESSION_TYPES = (BaseEquation, BaseVariable)
+
 
 class BaseDocumenter(ClassDocumenter):
     """Document expression definitions."""
 
+    objtype = "base_expression"
+    directivetype = "class"
     member_order = 1000
 
     _BASE_ATTRIBUTES = {
@@ -43,8 +51,11 @@ class BaseDocumenter(ClassDocumenter):
 
     @classmethod
     def can_document_member(cls, member, membername, isattr, parent):
-        return isinstance(member, (BaseEquation, BaseVariable)) and hasattr(
-            member, "definition"
+        # Members of a definition, such as ``expr``, are plain attributes.
+        return (
+            isinstance(parent, ModuleDocumenter)
+            and isinstance(member, EXPRESSION_TYPES)
+            and hasattr(member, "definition")
         )
 
     @property
@@ -63,21 +74,29 @@ class BaseDocumenter(ClassDocumenter):
                 yield (mname, member, True)
 
 
-def process_base(app, objtype, membername, member, skip, options):
-    """Always document variables and equations."""
-    if isinstance(member, (BaseEquation, BaseVariable)):
-        return False
-
-
 def setup(app):
-    app.connect("autodoc-skip-member", process_base)
-    AutoDirective._registry["base_expression"] = BaseDocumenter
+    app.add_autodocumenter(BaseDocumenter)
+    # Notebooks name the "ipython3" lexer, which only IPython provides.
+    app.add_lexer("ipython3", PythonLexer)
 
     def get_attr(obj, value, *args, **kwargs):
         return getattr(obj.definition, value)
 
-    AutoDirective._special_attrgetters[BaseVariable] = get_attr
-    AutoDirective._special_attrgetters[BaseEquation] = get_attr
+    app.add_autodoc_attrgetter(BaseVariable, get_attr)
+    app.add_autodoc_attrgetter(BaseEquation, get_attr)
+
+    def get_module_attr(module, name, *defargs):
+        """Resolve module-level expressions to their definition class.
+
+        Autodoc tests the parent of an attribute such as ``eq.expr`` for
+        truth, which a SymPy ``Eq`` refuses.
+        """
+        value = getattr(module, name, *defargs)
+        if isinstance(value, EXPRESSION_TYPES):
+            return value.definition
+        return value
+
+    app.add_autodoc_attrgetter(types.ModuleType, get_module_attr)
 
 
 # -- General configuration ------------------------------------------------
@@ -85,6 +104,9 @@ def setup(app):
 # If your documentation needs a minimal Sphinx version, state it here.
 #
 # needs_sphinx = '1.0'
+
+# Bibliography used by sphinxcontrib-bibtex.
+bibtex_bibfiles = ["refs.bib"]
 
 # Do not warn on external images.
 suppress_warnings = ["image.nonlocal_uri", "ref.citation"]
@@ -149,7 +171,7 @@ release = version
 #
 # This is also used if you do content translation via gettext catalogs.
 # Usually you set "language" from the command line for these cases.
-language = None
+language = "en"
 
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.
@@ -257,7 +279,14 @@ texinfo_documents = [
 ]
 
 # Example configuration for intersphinx: refer to the Python standard library.
-intersphinx_mapping = {"https://docs.python.org/": None}
+intersphinx_mapping = {"python": ("https://docs.python.org/3", None)}
+
+# Render notebooks from their saved outputs; never execute them.
+nbsphinx_execute = "never"
+
+# Sphinx 9 only runs custom documenters such as BaseDocumenter on the
+# legacy class-based autodoc; older Sphinx ignores this setting.
+autodoc_use_legacy_class_based = True
 
 autoclass_content = "both"
 

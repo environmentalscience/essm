@@ -44,11 +44,10 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = []
 docs = [
-    "jinja2<3.1",
     "matplotlib>=3.7.5",
-    "nbsphinx==0.6.1",
-    "sphinx==1.8",
-    "sphinxcontrib-bibtex>=0.3.5",
+    "nbsphinx>=0.9.7",
+    "sphinx>=7.4",
+    "sphinxcontrib-bibtex>=2.6",
     "toml>=0.10.2",
 ]
 tests = [
