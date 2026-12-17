@@ -84,6 +84,17 @@ def test_none_default_is_no_default():
     assert demo_none_default not in Variable.__defaults__
 
 
+def test_integer_division_in_expr_is_exact():
+    """The class-body transformer turns ``1/3`` in ``expr`` into a Rational."""
+
+    class demo_third(Variable):
+        """Variable defined as a third of demo_variable."""
+        unit = meter
+        expr = 1/3 * demo_variable
+
+    assert demo_third.definition.expr == demo_variable / 3
+
+
 def test_unit_check():
     """Test unit validation."""
 

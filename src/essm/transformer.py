@@ -43,20 +43,19 @@ def extend_globals(f_globals):
 class Numbers(ast.NodeTransformer):
     """Change Python numbers to 'symbolic' numbers."""
 
-    def visit_Num(self, node):
+    def visit_Constant(self, node):
         """Rewrite int / int to Fraction(int, int)."""
         func = get_num_func(node)
 
-        if func is None:
+        if (func is None or isinstance(node.value, bool)
+                or not isinstance(node.value, (int, float, complex))):
             return node
 
         return ast.copy_location(
             ast.Call(
                 func=func,
-                args=[ast.Str(str(node.n))],
+                args=[ast.Constant(str(node.value))],
                 keywords=[],
-                starargs=None,
-                kwargs=None,
             ), node
         )
 
