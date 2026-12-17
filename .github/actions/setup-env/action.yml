@@ -10,13 +10,15 @@ inputs:
   uv-version:
     description: "Version of uv to install"
     required: true
-    default: "0.10.3"
+    default: "0.13.15"
 
 runs:
   using: "composite"
   steps:
-    # uv-managed Python, because actions/setup-python has no builds of old
-    # versions such as 3.9 for the newest ubuntu-latest image.
+    # uv-managed Python, because actions/setup-python lacks builds of
+    # end-of-life versions such as 3.9 for current Ubuntu runner images.
+    # uv only knows the Python releases that existed when it was built, so
+    # keep uv-version recent enough to know the latest stable Python.
     - name: Install uv and Python
       uses: astral-sh/setup-uv@v7
       with:

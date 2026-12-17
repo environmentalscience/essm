@@ -18,10 +18,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # From SymPy's floor (ADR 0002) to the latest stable release.
+        # From the oldest Python that the minimum SymPy supports to the
+        # latest stable release.
         python-version: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
-        # lowest-direct installs the minimum SymPy declared in pyproject.toml,
-        # highest the latest SymPy release.
+        # Resolution of the runtime dependencies in pyproject.toml, SymPy among them:
+        # lowest-direct installs the declared minimum, highest the latest release.
         sympy-resolution: ["lowest-direct", "highest"]
 
     steps:
