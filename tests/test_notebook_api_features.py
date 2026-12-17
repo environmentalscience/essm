@@ -20,8 +20,11 @@ from sympy import Derivative, Eq, Integral, exp, solve
 from sympy.physics.units import (convert_to, hour, inch, kelvin, meter, mole,
                                  pascal, second)
 
-#: Relative tolerance: the saved outputs show 15 significant digits.
-REL = 1e-13
+
+
+def approx(expected):
+    """Compare floats to the 15 significant digits the notebook shows."""
+    return pytest.approx(expected, rel=1e-13, abs=0)
 
 
 
@@ -135,10 +138,10 @@ def assert_clausius_clapeyron(nb, expr, temperature):
     """Assert ``expr`` is P_wa = 167405731976.232*exp(-5304.00487246815/T)."""
     assert expr.lhs == nb.P_wa
     coefficient, exponential = expr.rhs.as_coeff_Mul()
-    assert float(coefficient) == pytest.approx(167405731976.232, rel=REL)
+    assert float(coefficient) == approx(167405731976.232)
     assert exponential.func == exp
-    assert float(exponential.args[0] * temperature) == pytest.approx(
-        -5304.00487246815, rel=REL)
+    exponent = float(exponential.args[0] * temperature)
+    assert exponent == approx(-5304.00487246815)
 
 
 def test_derived_unit_of_expression_variable(nb):
@@ -191,7 +194,7 @@ def test_pressure_of_ideal_gas(nb):
     result = nb.eq_Pg.subs(
         {nb.R_mol: 8.314, nb.T_g: 300, nb.n_g: 0.1, nb.V_g: 1})
     assert result.lhs == nb.P_g
-    assert float(result.rhs) == pytest.approx(249.42, rel=REL)
+    assert float(result.rhs) == approx(249.42)
 
 
 def test_dimensionless_exponent_required(nb):
@@ -248,5 +251,4 @@ def test_unit_conversion_to_si():
     unit1 = inch / hour
     unit2 = Variable.get_dimensional_expr(unit1).subs(SI_EXTENDED_DIMENSIONS)
     result = convert_to(0.3 * unit1, unit2)
-    assert float(result / (meter / second)) == pytest.approx(
-        2.11666666666667e-6, rel=REL)
+    assert float(result / (meter / second)) == approx(2.11666666666667e-6)
