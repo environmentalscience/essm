@@ -19,6 +19,7 @@
 # MA 02111-1307, USA.
 """Generator for equation definitions."""
 
+import ast
 import datetime
 import logging
 import os
@@ -62,7 +63,7 @@ LICENSE_TPL = """# -*- coding: utf-8 -*-
 
 EQUATION_TPL = """
 class {name}({parents}):
-    r\"\"\"{doc}\"\"\"
+    {doc}
 
     {variables}
     expr = {expr}
@@ -70,7 +71,7 @@ class {name}({parents}):
 
 VARIABLE_TPL = """
 class {name}(Variable):
-    r\"\"\"{doc}\"\"\"
+    {doc}
 
     name = {name!r}
     unit = {units}
@@ -87,6 +88,23 @@ _IMPORTS = re.compile(
     )
 )
 """Regular expression to find specific constants and functions."""
+
+
+def _docstring_literal(doc):
+    """Return a string literal for ``doc`` to use as a docstring.
+
+    A raw triple-quoted string keeps LaTeX backslashes readable. It cannot
+    hold every docstring, for example one ending in a backslash or holding
+    triple quotes, so those fall back to ``repr``.
+    """
+    doc = str(doc)
+    literal = 'r"""' + doc + '"""'
+    try:
+        if ast.literal_eval(literal) == doc:
+            return literal
+    except (SyntaxError, ValueError):
+        pass
+    return repr(doc)
 
 
 def _lint_content(content):
@@ -191,7 +209,7 @@ class VariableWriter(object):
 
         context = {
             "name": name,
-            "doc": doc,
+            "doc": _docstring_literal(doc),
             "units": str(units).replace("^", "**") if units else "1/1",
             "assumptions": assumptions,
             "latex_name": latex_name,
@@ -342,7 +360,7 @@ class EquationWriter(object):
         context = {
             "_variable_writer": writer,
             "name": name,
-            "doc": doc,
+            "doc": _docstring_literal(doc),
             "expr": expr,
             "parents": parents,
             "variables": variables,

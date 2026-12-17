@@ -54,7 +54,8 @@ jobs:
       - name: Setup Environment
         uses: ./.github/actions/setup-env
         with:
-          # The oldest Python that resolves the latest Sphinx.
+          # Sphinx 9.2 needs Python 3.13, so the docs build covers the
+          # Sphinx 9 autodoc path that docs/conf.py hooks into.
           python-version: "3.13"
 
       - name: Install additional dependencies for documentation

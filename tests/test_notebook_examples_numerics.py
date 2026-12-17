@@ -20,7 +20,7 @@ from essm.variables.utils import subs_eq
 from sympy import nsolve
 
 
-def test_lewis_number_at_300_kelvin(approx):
+def test_lewis_number_at_300_kelvin(notebook_approx):
     """examples_numerics.ipynb In [7]: subs_eq(eq_Le, ...) gives 0.888..."""
     from essm.equations.physics.thermodynamics import eq_Dva, eq_Le, eq_alphaa
     from essm.variables.physics.thermodynamics import Le, T_a
@@ -28,10 +28,10 @@ def test_lewis_number_at_300_kelvin(approx):
     vdict[T_a] = 300.
     result = subs_eq(eq_Le, [eq_alphaa, eq_Dva], vdict)
     assert result.lhs == Le
-    assert float(result.rhs) == approx(0.888446215139442)
+    assert float(result.rhs) == notebook_approx(0.888446215139442)
 
 
-def test_reynolds_number_from_nusselt_number(approx):
+def test_reynolds_number_from_nusselt_number(notebook_approx):
     """examples_numerics.ipynb In [14]: nsolve gives Re = 690263.034644600."""
     from essm.equations.physics.thermodynamics import eq_Nu_forced_all
     from essm.variables.physics.thermodynamics import Nu, Pr, Re_c
@@ -40,4 +40,4 @@ def test_reynolds_number_from_nusselt_number(approx):
     vdict[Re_c] = 3000.
     vdict[Nu] = 1000.
     result = nsolve(eq_Nu_forced_all.subs(vdict), 1000.)
-    assert float(result) == approx(690263.034644600)
+    assert float(result) == notebook_approx(690263.034644600)
