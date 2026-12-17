@@ -24,8 +24,6 @@ from __future__ import absolute_import
 
 import warnings
 
-import six
-
 from sympy import (Abs, Add, Basic, Derivative, Function, Integral, log, Mul,
                    Piecewise, Pow, S, Symbol)
 from sympy.physics.units import (Dimension, Quantity, convert_to)
@@ -93,7 +91,7 @@ class VariableMeta(RegistryType):
                 instance.__expressions__[expr] = definition
 
             # Store default variable only if it is defined.
-            if 'default' in dct:
+            if dct.get('default') is not None:
                 instance.__defaults__[expr] = dct['default']
 
             # Store unit for each variable:
@@ -112,8 +110,7 @@ class VariableMeta(RegistryType):
                 del registry[expr]
 
 
-@six.add_metaclass(VariableMeta)
-class Variable(object):
+class Variable(metaclass=VariableMeta):
     """Base type for all physical variables."""
 
     __registry__ = {}
@@ -185,7 +182,7 @@ class Variable(object):
             factor, dim = Variable.collect_factor_and_basedimension(expr.base)
             exp_factor, exp_dim = \
                 Variable.collect_factor_and_basedimension(expr.exp)
-            if exp_dim.is_dimensionless:
+            if dimsys_SI.is_dimensionless(exp_dim):
                 exp_dim = 1
             return factor ** exp_factor, derive_base_dimension(
                 dim ** (exp_factor * exp_dim)
@@ -279,9 +276,9 @@ def _Quantity_constructor_postprocessor_Add(expr):
     expressions like ``meter + second`` to be created.
     """
     deset = {
-        tuple(sorted(dimsys_SI.get_dimensional_dependencies(Dimension(
+        frozenset(dimsys_SI.get_dimensional_dependencies(Dimension(
             SI.get_dimensional_expr(i) if not i.is_number else 1
-        )).items()))
+        )).items())
         for i in expr.args
         if i.free_symbols == set()  # do not raise if there are symbols
         # (free symbols could contain the units corrections)

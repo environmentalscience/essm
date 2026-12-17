@@ -66,8 +66,22 @@ def test_local_definition():
         expr = 1.5 * local_variable
 
     assert local_definition.__doc__ == local_definition.definition.__doc__
-    assert local_definition.definition.expr.subs(Variable.__defaults__) == 3
+    # 1.5 makes the result a Float, and SymPy >= 1.13 no longer treats
+    # Float(3.0) == 3 as equal, so compare with a float.
+    assert local_definition.definition.expr.subs(Variable.__defaults__) == 3.0
     assert local_definition.definition.unit == joule
+
+
+def test_none_default_is_no_default():
+    """A Variable with ``default = None``, as written by VariableWriter,
+    adds nothing to the defaults that ``subs`` would receive."""
+
+    class demo_none_default(Variable):
+        """Variable without a default value."""
+        unit = meter
+        default = None
+
+    assert demo_none_default not in Variable.__defaults__
 
 
 def test_unit_check():
