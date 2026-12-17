@@ -26,7 +26,7 @@ import re
 from collections import defaultdict
 
 import isort
-from sympy import Eq, Function, latex, preorder_traversal
+from sympy import Derivative, Eq, Function, Integral, latex, preorder_traversal
 from sympy.physics.units import Quantity
 from yapf.yapflib.yapf_api import FormatCode
 
@@ -62,7 +62,7 @@ LICENSE_TPL = """# -*- coding: utf-8 -*-
 
 EQUATION_TPL = """
 class {name}({parents}):
-    \"\"\"{doc}\"\"\"
+    r\"\"\"{doc}\"\"\"
 
     {variables}
     expr = {expr}
@@ -70,7 +70,7 @@ class {name}({parents}):
 
 VARIABLE_TPL = """
 class {name}(Variable):
-    \"\"\"{doc}\"\"\"
+    r\"\"\"{doc}\"\"\"
 
     name = {name!r}
     unit = {units}
@@ -98,8 +98,12 @@ def _lint_content(content):
 
 
 def extract_functions(expr):
-    """Traverse through expression and return set of functions."""
-    return {arg.func for arg in preorder_traversal(expr) if isinstance(arg, Function)}
+    """Traverse through expression and return functions, Derivative, Integral."""
+    return {
+        arg.func
+        for arg in preorder_traversal(expr)
+        if isinstance(arg, (Function, Derivative, Integral))
+    }
 
 
 def extract_units(expr):
@@ -181,6 +185,8 @@ class VariableWriter(object):
         if expr is None:
             expr = ""
         else:
+            for arg in extract_functions(expr):
+                self._imports["sympy"].add(arg.__name__)
             expr = "expr = " + str(expr)
 
         context = {
@@ -345,7 +351,7 @@ class EquationWriter(object):
 
         # register all imports
         for arg in extract_functions(expr):
-            self._imports["sympy"].add(str(arg))
+            self._imports["sympy"].add(arg.__name__)
 
         for match in re.finditer(_IMPORTS, str(expr)) or []:
             self._imports["sympy"].add(match.group())
