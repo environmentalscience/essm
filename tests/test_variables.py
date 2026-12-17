@@ -231,3 +231,27 @@ def test_variable_writer(tmpdir):
     assert g['c_pa'].definition.unit == c_pa.definition.unit
     assert g['demo_expression_variable'].definition.expr \
         == demo_expression_variable.definition.expr
+
+
+def test_variable_writer_imports_derivative(tmpdir):
+    """VariableWriter imports Derivative used in an ``expr``.
+
+    api_features.ipynb In [49] re-imports a written Variable defined as
+    ``Derivative(P_wa, T_g)``.
+    """
+    from sympy import Derivative
+
+    class demo_slope(Variable):
+        """Slope of demo_variable over demo_variable1."""
+        expr = Derivative(demo_variable, demo_variable1)
+
+    writer_td = VariableWriter(docstring='Test of Variable_writer.')
+    writer_td.var(demo_variable)
+    writer_td.var(demo_variable1)
+    writer_td.var(demo_slope)
+    var_file = tmpdir.mkdir('test').join('test_derivative.py')
+    writer_td.write(var_file.strpath)
+    g = {}
+    exec(compile(var_file.read(), var_file.strpath, "exec"), g)
+    assert g['demo_slope'].definition.expr \
+        == Derivative(g['demo_variable'], g['demo_variable1'])
