@@ -15,13 +15,11 @@ inputs:
 runs:
   using: "composite"
   steps:
-    - name: Set up Python
-      uses: actions/setup-python@v6
-      with:
-        python-version: ${{ inputs.python-version }}
-
-    - name: Install uv
+    # uv-managed Python, because actions/setup-python has no builds of old
+    # versions such as 3.9 for the newest ubuntu-latest image.
+    - name: Install uv and Python
       uses: astral-sh/setup-uv@v7
       with:
         version: ${{ inputs.uv-version }}
+        python-version: ${{ inputs.python-version }}
         enable-cache: true

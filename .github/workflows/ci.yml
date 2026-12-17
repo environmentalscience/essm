@@ -1,6 +1,6 @@
 name: CI
 
-on: push
+on: [push, pull_request]
 
 # on:
 #   push:
@@ -16,8 +16,13 @@ jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ["3.9"]
+        # From SymPy's floor (ADR 0002) to the latest stable release.
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
+        # lowest-direct installs the minimum SymPy declared in pyproject.toml,
+        # highest the latest SymPy release.
+        sympy-resolution: ["lowest-direct", "highest"]
 
     steps:
       - name: Checkout code
@@ -31,8 +36,11 @@ jobs:
       - name: Install Python dependencies
         run: uv sync --group tests --extra generator
 
+      - name: Install the SymPy version under test
+        run: uv pip install --upgrade --resolution ${{ matrix.sympy-resolution }} -r pyproject.toml
+
       - name: Run tests
-        run: uv run --group tests --extra generator pytest
+        run: uv run --no-sync pytest
 
   docs:
     runs-on: ubuntu-latest
@@ -63,7 +71,7 @@ jobs:
           path: docs/_build/**
 
   publish_docs:
-    if: github.ref == 'refs/heads/master'
+    if: github.repository == 'environmentalscience/essm' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     needs: docs
 
@@ -97,7 +105,7 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     needs: build
-    if: github.ref == 'refs/heads/master'
+    if: github.repository == 'environmentalscience/essm' && github.ref == 'refs/heads/master'
 
     steps:
       - name: Checkout code
