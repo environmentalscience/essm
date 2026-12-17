@@ -73,8 +73,10 @@ def test_local_definition():
 
 
 def test_none_default_is_no_default():
-    """A Variable with ``default = None``, as written by VariableWriter,
-    adds nothing to the defaults that ``subs`` would receive."""
+    """Test that ``default = None`` stores no default.
+
+    VariableWriter writes ``default = None`` for Variables without one.
+    """
 
     class demo_none_default(Variable):
         """Variable without a default value."""
