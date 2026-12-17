@@ -255,3 +255,28 @@ def test_variable_writer_imports_derivative(tmpdir):
     exec(compile(var_file.read(), var_file.strpath, "exec"), g)
     assert g['demo_slope'].definition.expr \
         == Derivative(g['demo_variable'], g['demo_variable1'])
+
+
+def test_variable_writer_keeps_backslashes_in_docstring(tmpdir):
+    r"""VariableWriter writes docstrings with LaTeX backslashes verbatim.
+
+    api_features.ipynb In [49] writes ``Delta_Pwa``, whose docstring holds
+    ``$\partial P_{wa} / \partial T_g$``. An invalid escape sequence such as
+    ``\p`` is a SyntaxWarning on Python 3.12+.
+    """
+    import warnings
+
+    class demo_latex_doc(Variable):
+        r"""Slope, $\partial demo / \partial t$."""
+        unit = meter
+
+    writer_td = VariableWriter(docstring='Test of Variable_writer.')
+    writer_td.var(demo_latex_doc)
+    var_file = tmpdir.mkdir('test').join('test_latex_doc.py')
+    writer_td.write(var_file.strpath)
+    g = {}
+    with warnings.catch_warnings():
+        warnings.simplefilter('error', SyntaxWarning)
+        code = compile(var_file.read(), var_file.strpath, "exec")
+    exec(code, g)
+    assert g['demo_latex_doc'].__doc__ == demo_latex_doc.__doc__

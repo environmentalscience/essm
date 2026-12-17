@@ -62,7 +62,7 @@ LICENSE_TPL = """# -*- coding: utf-8 -*-
 
 EQUATION_TPL = """
 class {name}({parents}):
-    \"\"\"{doc}\"\"\"
+    r\"\"\"{doc}\"\"\"
 
     {variables}
     expr = {expr}
@@ -70,7 +70,7 @@ class {name}({parents}):
 
 VARIABLE_TPL = """
 class {name}(Variable):
-    \"\"\"{doc}\"\"\"
+    r\"\"\"{doc}\"\"\"
 
     name = {name!r}
     unit = {units}
