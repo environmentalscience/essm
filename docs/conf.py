@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# ABOUTTHIS: Sphinx configuration for the essm documentation.
+# ABOUTTHIS: Documents Variables and Equations by their definition classes.
 #
 # ESSM documentation build configuration file, created by
 # sphinx-quickstart on Tue May 16 14:29:58 2017.
@@ -15,67 +17,86 @@
 
 import os
 import sys
+import types
 
-from sphinx.domains.python import PyModulelevel
-from sphinx.ext.autodoc import AutoDirective, ClassDocumenter
+import toml
+from pygments.lexers import PythonLexer
+from sphinx.ext.autodoc import ClassDocumenter, ModuleDocumenter
 
 from essm.equations._core import BaseEquation
 from essm.variables._core import BaseVariable
 
 # If extensions (or modules to document with autodoc) are in another directory,
 # add these directories to sys.path here. If the directory is relative to the
-sys.path.insert(0, os.path.abspath('..'))
+sys.path.insert(0, os.path.abspath(".."))
+
+# Module-level Variables and Equations, documented by their definition class.
+EXPRESSION_TYPES = (BaseEquation, BaseVariable)
 
 
 class BaseDocumenter(ClassDocumenter):
     """Document expression definitions."""
 
+    objtype = "base_expression"
+    directivetype = "class"
     member_order = 1000
 
     _BASE_ATTRIBUTES = {
-        'default',
-        'domain',
-        'expr',
-        'latex_name',
-        'unit',
+        "default",
+        "domain",
+        "expr",
+        "latex_name",
+        "unit",
     }
 
     @classmethod
     def can_document_member(cls, member, membername, isattr, parent):
-        return isinstance(member, (BaseEquation, BaseVariable)) \
-            and hasattr(member, 'definition')
+        # Members of a definition, such as ``expr``, are plain attributes.
+        return (
+            isinstance(parent, ModuleDocumenter)
+            and isinstance(member, EXPRESSION_TYPES)
+            and hasattr(member, "definition")
+        )
 
     @property
     def object(self):
-        return getattr(self, '_definition', None)
+        return getattr(self, "_definition", None)
 
     @object.setter
     def object(self, value):
         if value is not None:
-            setattr(self, '_definition', getattr(value, 'definition', value))
+            setattr(self, "_definition", getattr(value, "definition", value))
 
     def fiter_members(self, *args, **kwargs):
         members = super(BaseDocumenter, self).filter_members(*args, **kwargs)
-        for (mname, member, isattr) in members:
+        for mname, member, isattr in members:
             if mname in self._BASE_ATTRIBUTES:
                 yield (mname, member, True)
 
 
-def process_base(app, objtype, membername, member, skip, options):
-    """Always document variables and equations."""
-    if isinstance(member, (BaseEquation, BaseVariable)):
-        return False
-
-
 def setup(app):
-    app.connect('autodoc-skip-member', process_base)
-    AutoDirective._registry['base_expression'] = BaseDocumenter
+    app.add_autodocumenter(BaseDocumenter)
+    # Notebooks name the "ipython3" lexer, which only IPython provides.
+    app.add_lexer("ipython3", PythonLexer)
 
     def get_attr(obj, value, *args, **kwargs):
         return getattr(obj.definition, value)
 
-    AutoDirective._special_attrgetters[BaseVariable] = get_attr
-    AutoDirective._special_attrgetters[BaseEquation] = get_attr
+    for expression_type in EXPRESSION_TYPES:
+        app.add_autodoc_attrgetter(expression_type, get_attr)
+
+    def get_module_attr(module, name, *defargs):
+        """Resolve module-level expressions to their definition class.
+
+        Autodoc tests the parent of an attribute such as ``eq.expr`` for
+        truth, which a SymPy ``Eq`` refuses.
+        """
+        value = getattr(module, name, *defargs)
+        if isinstance(value, EXPRESSION_TYPES):
+            return value.definition
+        return value
+
+    app.add_autodoc_attrgetter(types.ModuleType, get_module_attr)
 
 
 # -- General configuration ------------------------------------------------
@@ -84,36 +105,46 @@ def setup(app):
 #
 # needs_sphinx = '1.0'
 
+# Bibliography used by sphinxcontrib-bibtex.
+bibtex_bibfiles = ["refs.bib"]
+
 # Do not warn on external images.
-suppress_warnings = ['image.nonlocal_uri', 'ref.citation']
+suppress_warnings = ["image.nonlocal_uri", "ref.citation"]
 
 # Add any Sphinx extension module names here, as strings. They can be
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
 # ones.
 extensions = [
-    'matplotlib.sphinxext.plot_directive', 'sphinxcontrib.bibtex',
-    'sphinx.ext.autodoc', 'sphinx.ext.autosummary', 'sphinx.ext.doctest',
-    'sphinx.ext.intersphinx', 'sphinx.ext.todo', 'sphinx.ext.coverage',
-    'sphinx.ext.mathjax', 'sphinx.ext.viewcode', 'sphinx.ext.githubpages',
-    'nbsphinx'
+    "matplotlib.sphinxext.plot_directive",
+    "sphinxcontrib.bibtex",
+    "sphinx.ext.autodoc",
+    "sphinx.ext.autosummary",
+    "sphinx.ext.doctest",
+    "sphinx.ext.intersphinx",
+    "sphinx.ext.todo",
+    "sphinx.ext.coverage",
+    "sphinx.ext.mathjax",
+    "sphinx.ext.viewcode",
+    "sphinx.ext.githubpages",
+    "nbsphinx",
 ]
 
 # Add any paths that contain templates here, relative to this directory.
-templates_path = ['_templates']
+templates_path = ["_templates"]
 
 # The suffix(es) of source filenames.
 # You can specify multiple suffix as a list of string:
 #
 # source_suffix = ['.rst', '.md']
-source_suffix = '.rst'
+source_suffix = ".rst"
 
 # The master toctree document.
-master_doc = 'index'
+master_doc = "index"
 
 # General information about the project.
-project = 'ESSM'
-copyright = '2017, Stan Schymanski'
-author = 'Stan Schymanski'
+project = "ESSM"
+copyright = "2017, Stan Schymanski"
+author = "Stan Schymanski"
 
 # The version info for the project you're documenting, acts as replacement for
 # |version| and |release|, also used in various other places throughout the
@@ -123,10 +154,14 @@ author = 'Stan Schymanski'
 
 # Get the version string. Cannot be done with import!
 g = {}
-with open(os.path.join(os.path.dirname(__file__), '..', 'essm', 'version.py'),
-          'rt') as fp:
-    exec(fp.read(), g)
-    version = g['__version__']
+with open(
+    os.path.join(os.path.dirname(__file__), "..", "pyproject.toml"),
+    "rt",
+) as fp:
+    pyproject_file = toml.load(fp)
+    version = pyproject_file["project"]["version"]
+    # exec(fp.read(), g)
+    # version = g["__version__"]
 
 # The full version, including alpha/beta/rc tags.
 release = version
@@ -136,16 +171,15 @@ release = version
 #
 # This is also used if you do content translation via gettext catalogs.
 # Usually you set "language" from the command line for these cases.
-language = None
+language = "en"
 
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.
 # This patterns also effect to html_static_path and html_extra_path
-exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store',
-                   '**.ipynb_checkpoints']
+exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "**.ipynb_checkpoints"]
 
 # The name of the Pygments (syntax highlighting) style to use.
-pygments_style = 'sphinx'
+pygments_style = "sphinx"
 
 # If true, `todo` and `todoList` produce output, else they produce nothing.
 todo_include_todos = True
@@ -155,49 +189,47 @@ todo_include_todos = True
 # The theme to use for HTML and HTML Help pages.  See the documentation for
 # a list of builtin themes.
 #
-html_theme = 'alabaster'
+html_theme = "alabaster"
 
 # Theme options are theme-specific and customize the look and feel of a theme
 # further.  For a list of options available for each theme, see the
 # documentation.
 #
 html_theme_options = {
-    'logo': 'logo.png',
-    'logo_name': False,
-    'description':
-        'Python package for dealing with physical variables '
-        'and units.',
-    'github_user': 'environmentalscience',
-    'github_repo': 'essm',
-    'github_button': False,
-    'github_banner': True,
-    'show_powered_by': False,
-    'extra_nav_links': {
-        'essm@GitHub': 'https://github.com/environmentalscience/essm',
-        'essm@PyPI': 'https://pypi.python.org/pypi/essm/',
-    }
+    "logo": "logo.png",
+    "logo_name": False,
+    "description": "Python package for dealing with physical variables and units.",
+    "github_user": "environmentalscience",
+    "github_repo": "essm",
+    "github_button": False,
+    "github_banner": True,
+    "show_powered_by": False,
+    "extra_nav_links": {
+        "essm@GitHub": "https://github.com/environmentalscience/essm",
+        "essm@PyPI": "https://pypi.python.org/pypi/essm/",
+    },
 }
 
 # Add any paths that contain custom static files (such as style sheets) here,
 # relative to this directory. They are copied after the builtin static files,
 # so a file named "default.css" will overwrite the builtin "default.css".
-html_static_path = ['_static']
+html_static_path = ["_static"]
 
 # Custom sidebar templates, maps document names to template names.
 html_sidebars = {
-    '**': [
-        'about.html',
-        'navigation.html',
-        'relations.html',
-        'searchbox.html',
-        'donate.html',
+    "**": [
+        "about.html",
+        "navigation.html",
+        "relations.html",
+        "searchbox.html",
+        "donate.html",
     ]
 }
 
 # -- Options for HTMLHelp output ------------------------------------------
 
 # Output file base name for HTML help builder.
-htmlhelp_basename = 'ESSMdoc'
+htmlhelp_basename = "ESSMdoc"
 
 # -- Options for LaTeX output ---------------------------------------------
 
@@ -205,15 +237,12 @@ latex_elements = {
     # The paper size ('letterpaper' or 'a4paper').
     #
     # 'papersize': 'letterpaper',
-
     # The font size ('10pt', '11pt' or '12pt').
     #
     # 'pointsize': '10pt',
-
     # Additional stuff for the LaTeX preamble.
     #
     # 'preamble': '',
-
     # Latex figure (float) alignment
     #
     # 'figure_align': 'htbp',
@@ -223,17 +252,14 @@ latex_elements = {
 # (source start file, target name, title,
 #  author, documentclass [howto, manual, or own class]).
 latex_documents = [
-    (
-        master_doc, 'ESSM.tex', 'ESSM Documentation', 'Stan Schymanski',
-        'manual'
-    ),
+    (master_doc, "ESSM.tex", "ESSM Documentation", "Stan Schymanski", "manual"),
 ]
 
 # -- Options for manual page output ---------------------------------------
 
 # One entry per manual page. List of tuples
 # (source start file, name, description, authors, manual section).
-man_pages = [(master_doc, 'essm', 'ESSM Documentation', [author], 1)]
+man_pages = [(master_doc, "essm", "ESSM Documentation", [author], 1)]
 
 # -- Options for Texinfo output -------------------------------------------
 
@@ -242,17 +268,26 @@ man_pages = [(master_doc, 'essm', 'ESSM Documentation', [author], 1)]
 #  dir menu entry, description, category)
 texinfo_documents = [
     (
-        master_doc, 'ESSM', 'ESSM Documentation', author, 'ESSM',
-        'One line description of project.', 'Miscellaneous'
+        master_doc,
+        "ESSM",
+        "ESSM Documentation",
+        author,
+        "ESSM",
+        "One line description of project.",
+        "Miscellaneous",
     ),
 ]
 
 # Example configuration for intersphinx: refer to the Python standard library.
-intersphinx_mapping = {'https://docs.python.org/': None}
+intersphinx_mapping = {"python": ("https://docs.python.org/3", None)}
 
-autoclass_content = 'both'
+# Render notebooks from their saved outputs; never execute them.
+nbsphinx_execute = "never"
 
-autodoc_default_options = {
-    'undoc-members': True,
-    'show-inheritance': True
-}
+# Sphinx 9 only runs custom documenters such as BaseDocumenter on the
+# legacy class-based autodoc; older Sphinx ignores this setting.
+autodoc_use_legacy_class_based = True
+
+autoclass_content = "both"
+
+autodoc_default_options = {"undoc-members": True, "show-inheritance": True}

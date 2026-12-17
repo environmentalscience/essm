@@ -1,6 +1,36 @@
 Changes
 =======
 
+``v2.0.0.dev0 (ongoing)``
+-------------------------
+
+Breaking Changes
+~~~~~~~~~~~~~~~~
+- **global:** Require Python >= 3.9 and SymPy >= 1.14; SymPy 1.6 is no
+  longer supported. Python 3.9 to 3.15 are tested.
+- **global:** Drop the ``six`` dependency.
+- **utils:** ``yapf`` and ``isort`` move to the optional ``generator`` extra
+  (``pip install essm[generator]``) used by ``VariableWriter`` and
+  ``EquationWriter``.
+- **variables:** ``default = None`` on a Variable now means it has no default.
+
+Bug Fixes
+~~~~~~~~~
+- Migrate to python 3.9
+- **ci-cd:** Migrate from managing project with setup.py + setup.cfg to [uv package manager](https://docs.astral.sh/uv/)
+- **ci-cd:** Migrate from travis to github actions; tests run on Python 3.9 to
+  3.15 against the minimum and latest SymPy
+- **variables:** Use the current ``sympy.physics.units`` dimension API
+  (fixes ``Dimension.is_dimensionless`` errors)
+- **global:** Integer division such as ``1/3`` in class bodies stays a
+  Rational on Python 3.14+
+- **utils:** ``VariableWriter`` imports ``Derivative`` and ``Integral`` used
+  in a Variable's ``expr``, writes docstrings with backslashes safely, and
+  ``EquationWriter`` works on Python 3.13+
+- **docs:** Build on current Sphinx and nbsphinx; example notebooks re-run
+  on current Python and SymPy, Theano replaced by ``sympy.lambdify``
+- **_generator.py** Migrate from pkg_resources to importlib.resources
+
 ``v1.1``
 ----------
 *released 2020-12-20*
@@ -30,7 +60,7 @@ Bug Fixes
 Bug Fixes
 ~~~~~~~~~
 
-- **utils:**  Update code to work with isort5 
+- **utils:**  Update code to work with isort5
   (`PR #89 <https://github.com/environmentalscience/essm/pull/89>`__)
 
 Features
@@ -46,7 +76,7 @@ Features
 
 Bug Fixes
 ~~~~~~~~~
-- **utils:**  Include expr in variable definitions when writing to file 
+- **utils:**  Include expr in variable definitions when writing to file
   (`PR #87 <https://github.com/environmentalscience/essm/pull/87>`__)
 
 
@@ -56,7 +86,7 @@ Features
 - **documentation:** Add use examples as Jupyter notebooks and integrate in documentation
   (`PR #83 <https://github.com/environmentalscience/essm/pull/83>`__)
 
-- **utils:**  Enable writers of .py files for re-import of variable and equation definitions 
+- **utils:**  Enable writers of .py files for re-import of variable and equation definitions
   (`PR #84 <https://github.com/environmentalscience/essm/pull/84>`__)
 
 

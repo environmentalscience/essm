@@ -1,0 +1,27 @@
+name: "Setup Environment"
+description: "Sets up Python and uv for the project"
+
+inputs:
+  python-version:
+    description: "Version of Python to set up"
+    required: true
+    default: "3.9"
+
+  uv-version:
+    description: "Version of uv to install"
+    required: true
+    default: "0.13.15"
+
+runs:
+  using: "composite"
+  steps:
+    # uv-managed Python, because actions/setup-python lacks builds of
+    # end-of-life versions such as 3.9 for current Ubuntu runner images.
+    # uv only knows the Python releases that existed when it was built, so
+    # keep uv-version recent enough to know the latest stable Python.
+    - name: Install uv and Python
+      uses: astral-sh/setup-uv@v7
+      with:
+        version: ${{ inputs.uv-version }}
+        python-version: ${{ inputs.python-version }}
+        enable-cache: true

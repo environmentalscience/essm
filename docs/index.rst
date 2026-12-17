@@ -61,7 +61,7 @@ interested.
 References
 ==========
 
-.. bibliography:: refs.bib
+.. bibliography::
    :cited:
 
 Indices and tables

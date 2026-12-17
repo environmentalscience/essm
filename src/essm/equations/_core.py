@@ -24,7 +24,6 @@ from __future__ import absolute_import
 
 import warnings
 
-import six
 from sympy.core.relational import Eq
 
 from ..bases import RegistryType
@@ -111,8 +110,7 @@ class EquationMeta(RegistryType):
         return super(EquationMeta, cls).__new__(cls, name, parents, dct)
 
 
-@six.add_metaclass(EquationMeta)
-class Equation(object):
+class Equation(metaclass=EquationMeta):
     """Base type for all equations."""
 
     __registry__ = {}

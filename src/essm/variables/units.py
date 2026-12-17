@@ -23,7 +23,6 @@ import functools
 import operator
 
 import sympy.physics.units as u
-from sympy import Symbol
 from sympy.physics.units import Dimension, Quantity, find_unit
 from sympy.physics.units.definitions.dimension_definitions import (
                                             amount_of_substance, capacitance,
@@ -148,7 +147,7 @@ def derive_baseunit(expr, name=None):
     dim = Dimension(Variable.get_dimensional_expr(expr))
     return functools.reduce(
         operator.mul, (
-            SI_BASE_DIMENSIONS[Symbol(d)] ** p
+            SI_BASE_DIMENSIONS[d.name] ** p
             for d, p in dimsys_SI.get_dimensional_dependencies(dim).items()
         ), 1
     )
@@ -158,7 +157,7 @@ def derive_base_dimension(dim):
     """Derive base dimension of dimension."""
     return functools.reduce(
         operator.mul, (
-            Dimension(d) ** p
+            d ** p
             for d, p in dimsys_SI.get_dimensional_dependencies(dim).items()
         ), Dimension(1)
     )
