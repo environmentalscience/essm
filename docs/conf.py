@@ -20,6 +20,7 @@ import sys
 import types
 
 import toml
+from pygments.lexers import PythonLexer
 from sphinx.ext.autodoc import ClassDocumenter, ModuleDocumenter
 
 from essm.equations._core import BaseEquation
@@ -28,6 +29,9 @@ from essm.variables._core import BaseVariable
 # If extensions (or modules to document with autodoc) are in another directory,
 # add these directories to sys.path here. If the directory is relative to the
 sys.path.insert(0, os.path.abspath(".."))
+
+# Module-level Variables and Equations, documented by their definition class.
+EXPRESSION_TYPES = (BaseEquation, BaseVariable)
 
 
 class BaseDocumenter(ClassDocumenter):
@@ -50,7 +54,7 @@ class BaseDocumenter(ClassDocumenter):
         # Members of a definition, such as ``expr``, are plain attributes.
         return (
             isinstance(parent, ModuleDocumenter)
-            and isinstance(member, (BaseEquation, BaseVariable))
+            and isinstance(member, EXPRESSION_TYPES)
             and hasattr(member, "definition")
         )
 
@@ -72,6 +76,8 @@ class BaseDocumenter(ClassDocumenter):
 
 def setup(app):
     app.add_autodocumenter(BaseDocumenter)
+    # Notebooks name the "ipython3" lexer, which only IPython provides.
+    app.add_lexer("ipython3", PythonLexer)
 
     def get_attr(obj, value, *args, **kwargs):
         return getattr(obj.definition, value)
@@ -86,7 +92,7 @@ def setup(app):
         truth, which a SymPy ``Eq`` refuses.
         """
         value = getattr(module, name, *defargs)
-        if isinstance(value, (BaseEquation, BaseVariable)):
+        if isinstance(value, EXPRESSION_TYPES):
             return value.definition
         return value
 

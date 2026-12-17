@@ -54,7 +54,8 @@ jobs:
       - name: Setup Environment
         uses: ./.github/actions/setup-env
         with:
-          python-version: "3.9"
+          # The oldest Python that resolves the latest Sphinx.
+          python-version: "3.13"
 
       - name: Install additional dependencies for documentation
         run: uv sync --group docs
