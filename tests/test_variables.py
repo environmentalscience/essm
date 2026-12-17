@@ -233,8 +233,26 @@ def test_variable_writer(tmpdir):
         == demo_expression_variable.definition.expr
 
 
+
+def _write_and_import(writer, tmpdir, filename):
+    """Write ``writer`` to ``filename`` and return the module's namespace.
+
+    SyntaxWarnings raised while compiling the module are errors.
+    """
+    import warnings
+
+    var_file = tmpdir.mkdir('test').join(filename)
+    writer.write(var_file.strpath)
+    g = {}
+    with warnings.catch_warnings():
+        warnings.simplefilter('error', SyntaxWarning)
+        code = compile(var_file.read(), var_file.strpath, "exec")
+    exec(code, g)
+    return g
+
+
 def test_variable_writer_imports_derivative(tmpdir):
-    """VariableWriter imports Derivative used in an ``expr``.
+    """Written Variables import Derivative used in an ``expr``.
 
     api_features.ipynb In [49] re-imports a written Variable defined as
     ``Derivative(P_wa, T_g)``.
@@ -243,40 +261,32 @@ def test_variable_writer_imports_derivative(tmpdir):
 
     class demo_slope(Variable):
         """Slope of demo_variable over demo_variable1."""
+
         expr = Derivative(demo_variable, demo_variable1)
 
     writer_td = VariableWriter(docstring='Test of Variable_writer.')
     writer_td.var(demo_variable)
     writer_td.var(demo_variable1)
     writer_td.var(demo_slope)
-    var_file = tmpdir.mkdir('test').join('test_derivative.py')
-    writer_td.write(var_file.strpath)
-    g = {}
-    exec(compile(var_file.read(), var_file.strpath, "exec"), g)
+    g = _write_and_import(writer_td, tmpdir, 'test_derivative.py')
     assert g['demo_slope'].definition.expr \
         == Derivative(g['demo_variable'], g['demo_variable1'])
 
 
 def test_variable_writer_keeps_backslashes_in_docstring(tmpdir):
-    r"""VariableWriter writes docstrings with LaTeX backslashes verbatim.
+    r"""Written Variables keep LaTeX backslashes in their docstrings.
 
     api_features.ipynb In [49] writes ``Delta_Pwa``, whose docstring holds
     ``$\partial P_{wa} / \partial T_g$``. An invalid escape sequence such as
     ``\p`` is a SyntaxWarning on Python 3.12+.
     """
-    import warnings
 
     class demo_latex_doc(Variable):
         r"""Slope, $\partial demo / \partial t$."""
+
         unit = meter
 
     writer_td = VariableWriter(docstring='Test of Variable_writer.')
     writer_td.var(demo_latex_doc)
-    var_file = tmpdir.mkdir('test').join('test_latex_doc.py')
-    writer_td.write(var_file.strpath)
-    g = {}
-    with warnings.catch_warnings():
-        warnings.simplefilter('error', SyntaxWarning)
-        code = compile(var_file.read(), var_file.strpath, "exec")
-    exec(code, g)
+    g = _write_and_import(writer_td, tmpdir, 'test_latex_doc.py')
     assert g['demo_latex_doc'].__doc__ == demo_latex_doc.__doc__

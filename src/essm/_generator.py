@@ -98,7 +98,7 @@ def _lint_content(content):
 
 
 def extract_functions(expr):
-    """Traverse through expression and return set of functions."""
+    """Traverse through expression and return set of functions and Derivative."""
     return {
         arg.func
         for arg in preorder_traversal(expr)
