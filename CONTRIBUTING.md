@@ -29,4 +29,4 @@ You can also install additional dependencies for specific tasks:
 
 > FIXME: you need to install pandoc in your computer
 
-`uv run --group docs sphinx-build docs/ docs/_build `
+`uv run --group docs sphinx-build -W --keep-going docs/ docs/_build`
