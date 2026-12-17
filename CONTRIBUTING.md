@@ -18,7 +18,7 @@ You can also install additional dependencies for specific tasks:
 - `uv sync --group dev` (to install jupyter)
 - `uv sync --group tests` (to install pytest and execute test)
 - `uv sync --group docs` (to install sphinx)
-- `uv sync --group generator` (to install yapf)
+- `uv sync --extra generator` (to install yapf and isort for the code generator)
 - `uv sync --all-groups` (to install all extra dependencies)
 
 ### How to run tests ?

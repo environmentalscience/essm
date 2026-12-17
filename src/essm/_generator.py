@@ -373,7 +373,12 @@ class EquationWriter(object):
             print(writer)
         """
         dict_attr = eq1.definition.__dict__
-        int_vars = set(dict_attr.keys()) - {"__module__", "__doc__", "name", "expr"}
+        # Skip dunder entries such as __module__, __doc__ and, on Python
+        # 3.13+, __firstlineno__ and __static_attributes__.
+        int_vars = {
+            key for key in dict_attr
+            if not (key.startswith("__") and key.endswith("__"))
+        } - {"name", "expr"}
         name = dict_attr.get("name")
         doc = dict_attr.get("__doc__")
         expr = dict_attr.get("expr")
