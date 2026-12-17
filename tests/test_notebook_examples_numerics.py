@@ -20,13 +20,7 @@ from essm.variables.utils import subs_eq
 from sympy import nsolve
 
 
-
-def approx(expected):
-    """Compare floats to the 15 significant digits the notebook shows."""
-    return pytest.approx(expected, rel=1e-13, abs=0)
-
-
-def test_lewis_number_at_300_kelvin():
+def test_lewis_number_at_300_kelvin(approx):
     """examples_numerics.ipynb In [7]: subs_eq(eq_Le, ...) gives 0.888..."""
     from essm.equations.physics.thermodynamics import eq_Dva, eq_Le, eq_alphaa
     from essm.variables.physics.thermodynamics import Le, T_a
@@ -37,7 +31,7 @@ def test_lewis_number_at_300_kelvin():
     assert float(result.rhs) == approx(0.888446215139442)
 
 
-def test_reynolds_number_from_nusselt_number():
+def test_reynolds_number_from_nusselt_number(approx):
     """examples_numerics.ipynb In [14]: nsolve gives Re = 690263.034644600."""
     from essm.equations.physics.thermodynamics import eq_Nu_forced_all
     from essm.variables.physics.thermodynamics import Nu, Pr, Re_c

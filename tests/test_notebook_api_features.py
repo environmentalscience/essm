@@ -21,13 +21,6 @@ from sympy.physics.units import (convert_to, hour, inch, kelvin, meter, mole,
                                  pascal, second)
 
 
-
-def approx(expected):
-    """Compare floats to the 15 significant digits the notebook shows."""
-    return pytest.approx(expected, rel=1e-13, abs=0)
-
-
-
 @pytest.fixture(scope='module')
 def nb():
     """Define the Variables and Equations of the notebook.
@@ -134,7 +127,7 @@ def cc_defaults(nb):
     }
 
 
-def assert_clausius_clapeyron(nb, expr, temperature):
+def assert_clausius_clapeyron(nb, approx, expr, temperature):
     """Assert ``expr`` is P_wa = 167405731976.232*exp(-5304.00487246815/T)."""
     assert expr.lhs == nb.P_wa
     coefficient, exponential = expr.rhs.as_coeff_Mul()
@@ -189,7 +182,7 @@ def test_parents_of_derived_equation(nb):
     assert get_allparents(nb.eq_Pwa_nw) == {'eq_Pg', 'eq_ideal_gas_law'}
 
 
-def test_pressure_of_ideal_gas(nb):
+def test_pressure_of_ideal_gas(nb, approx):
     """api_features.ipynb In [32]: eq_Pg.subs(...) gives P_g = 249.42."""
     result = nb.eq_Pg.subs(
         {nb.R_mol: 8.314, nb.T_g: 300, nb.n_g: 0.1, nb.V_g: 1})
@@ -209,12 +202,13 @@ def test_dimensionless_exponent_required(nb):
                 -M_w * lambda_E * (1 / T_g - 1 / 273.) / R_mol))
 
 
-def test_clausius_clapeyron_at_defaults(nb):
+def test_clausius_clapeyron_at_defaults(nb, approx):
     """api_features.ipynb In [38]: eq_Pwa_CC.subs(Variable.__defaults__)."""
-    assert_clausius_clapeyron(nb, nb.eq_Pwa_CC.subs(cc_defaults(nb)), nb.T_g)
+    assert_clausius_clapeyron(
+        nb, approx, nb.eq_Pwa_CC.subs(cc_defaults(nb)), nb.T_g)
 
 
-def test_clausius_clapeyron_from_integral_of_slope(nb):
+def test_clausius_clapeyron_from_integral_of_slope(nb, approx):
     """api_features.ipynb In [45]: integrating Delta_Pwa gives In [38]."""
     P_wa, Delta_Pwa, T_g = nb.P_wa, nb.Delta_Pwa, nb.T_g
 
@@ -243,10 +237,10 @@ def test_clausius_clapeyron_from_integral_of_slope(nb):
     vdict = cc_defaults(nb)
     vdict[T_a1] = 273.
     vdict[P_wa1] = nb.eq_Pwa_CC.rhs.subs(T_g, T_a1).subs(vdict)
-    assert_clausius_clapeyron(nb, expr.subs(vdict), T_a2)
+    assert_clausius_clapeyron(nb, approx, expr.subs(vdict), T_a2)
 
 
-def test_unit_conversion_to_si():
+def test_unit_conversion_to_si(approx):
     """api_features.ipynb In [46]: 0.3 inch/hour is 2.11666666666667e-6 m/s."""
     unit1 = inch / hour
     unit2 = Variable.get_dimensional_expr(unit1).subs(SI_EXTENDED_DIMENSIONS)
