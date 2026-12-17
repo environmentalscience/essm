@@ -18,7 +18,7 @@
 # MA 02111-1307, USA.
 [project]
 name = "essm"
-version = "1.1.1.dev0"
+version = "2.0.0.dev0"
 description = "This package contains helpers to deal with physical variables and units."
 readme = "README.rst"
 authors = [

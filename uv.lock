@@ -489,7 +489,7 @@ wheels = [
 
 [[package]]
 name = "essm"
-version = "1.1.1.dev0"
+version = "2.0.0.dev0"
 source = { editable = "." }
 dependencies = [
     { name = "sympy" },
