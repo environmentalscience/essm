@@ -26,7 +26,7 @@ import re
 from collections import defaultdict
 
 import isort
-from sympy import Derivative, Eq, Function, latex, preorder_traversal
+from sympy import Derivative, Eq, Function, Integral, latex, preorder_traversal
 from sympy.physics.units import Quantity
 from yapf.yapflib.yapf_api import FormatCode
 
@@ -98,11 +98,11 @@ def _lint_content(content):
 
 
 def extract_functions(expr):
-    """Traverse through expression and return set of functions and Derivative."""
+    """Traverse through expression and return functions, Derivative, Integral."""
     return {
         arg.func
         for arg in preorder_traversal(expr)
-        if isinstance(arg, (Function, Derivative))
+        if isinstance(arg, (Function, Derivative, Integral))
     }
 
 

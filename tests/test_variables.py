@@ -251,26 +251,34 @@ def _write_and_import(writer, tmpdir, filename):
     return g
 
 
-def test_variable_writer_imports_derivative(tmpdir):
-    """Written Variables import Derivative used in an ``expr``.
+def test_variable_writer_imports_derivative_and_integral(tmpdir):
+    """Written Variables import Derivative and Integral used in an ``expr``.
 
     api_features.ipynb In [49] re-imports a written Variable defined as
     ``Derivative(P_wa, T_g)``.
     """
-    from sympy import Derivative
+    from sympy import Derivative, Integral
 
     class demo_slope(Variable):
         """Slope of demo_variable over demo_variable1."""
 
         expr = Derivative(demo_variable, demo_variable1)
 
+    class demo_area(Variable):
+        """Integral of demo_variable over demo_variable1."""
+
+        expr = Integral(demo_variable, demo_variable1)
+
     writer_td = VariableWriter(docstring='Test of Variable_writer.')
     writer_td.var(demo_variable)
     writer_td.var(demo_variable1)
     writer_td.var(demo_slope)
+    writer_td.var(demo_area)
     g = _write_and_import(writer_td, tmpdir, 'test_derivative.py')
     assert g['demo_slope'].definition.expr \
         == Derivative(g['demo_variable'], g['demo_variable1'])
+    assert g['demo_area'].definition.expr \
+        == Integral(g['demo_variable'], g['demo_variable1'])
 
 
 def test_variable_writer_keeps_backslashes_in_docstring(tmpdir):
